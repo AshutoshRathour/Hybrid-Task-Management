@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Task Management | Auth</title>
+  <!-- Links to the style.css file in the same directory as app.py -->
+  <!-- <link rel="stylesheet" href="style.css"> -->
+   <!-- <link rel="stylesheet" href="D:\project\static\style.css"> -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* Simple addition to handle the switch between login and signup */
+    .form-switch {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .form-switch button {
+      background: none;
+      color: #fff;
+      border: 1px solid #fff;
+      padding: 8px 15px;
+      margin: 0 5px;
+      border-radius: 5px;
+    }
+    .form-switch button.active {
+      background-color: #50c878;
+      border-color: #50c878;
+    }
+  </style>
+</head>
+<body class="login-body">
+  <div class="container">
+    <h1>Task Management System</h1>
+    <div class="login-box">
+      <!-- Display Flash Message from Flask -->
+      {% if message %}
+      <div style="background-color: #ffccaa; color: #cc3300; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        {{ message }}
+      </div>
+      {% endif %}
+
+      <!-- Form Switcher (Static, relies on Flask to handle POST action) -->
+      <div class="form-switch">
+          {% if admin_signup_required %}
+            <h2>Admin Sign Up</h2>
+          {% else %}
+            <h2>Login or Sign Up</h2>
+          {% endif %}
+      </div>
+      
+      {% if not admin_signup_required %}
+      <!-- Login Form -->
+      <h3>Login</h3>
+      <form method="POST" action="{{ url_for('index') }}">
+        <input type="hidden" name="action" value="login">
+        
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+      </form>
+      {% endif %}
+
+      <!-- Sign Up Form -->
+      <h3 style="margin-top: 20px;">Sign Up</h3>
+      <form method="POST" action="{{ url_for('index') }}">
+        <input type="hidden" name="action" value="signup">
+        
+        {% if admin_signup_required %}
+          <p style="color: #ccc; font-size: 14px;">(The first user registers as Admin)</p>
+        {% endif %}
+        
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter desired email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Choose a password" required>
+
+        <button type="submit">Sign Up (as Faculty{% if admin_signup_required %} / Admin{% endif %})</button>
+      </form>
+      <p class="footer-text">© Team — Task Management Project</p>
+    </div>
+  </div>
+</body>
+</html>

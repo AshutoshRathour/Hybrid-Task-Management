@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-gradient">
+  <nav class="navbar">
+    <h2>Admin Dashboard</h2>
+    <div class="nav-links">
+      <a href="{{ url_for('admin_dashboard') }}" class="active">Home</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <section class="main-section" style="max-width: 1200px;">
+    <h3>Welcome, Admin! ({{ organization.org_name if organization else 'N/A' }})</h3>
+    <p>Manage organization structure, users, and tasks efficiently.</p>
+
+    {% if message %}
+    <div style="background-color: #aaffaa; color: #006600; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: left;">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="cards" style="justify-content: space-around; margin-bottom: 30px;">
+        
+      <!-- Add Department Form -->
+      <div class="card" style="min-width: 300px;">
+        <h4>Add Department</h4>
+        <form method="POST" action="{{ url_for('admin_dashboard') }}">
+          <input type="hidden" name="form_type" value="add_department">
+          <label>Department Name</label>
+          <input type="text" name="dept_name" placeholder="E.g., Computer Science" required>
+          <button type="submit">Add Department</button>
+        </form>
+      </div>
+
+      <!-- Add Faculty Form -->
+      <div class="card" style="min-width: 300px;">
+        <h4>Add Faculty Member</h4>
+        <form method="POST" action="{{ url_for('admin_dashboard') }}">
+          <input type="hidden" name="form_type" value="add_faculty">
+          <label>Full Name</label>
+          <input type="text" name="fac_name" placeholder="Faculty Name" required>
+          <label>Email (Login)</label>
+          <input type="email" name="fac_email" placeholder="Email (Default Password: password)" required>
+          <label>Department</label>
+          <select name="dept_id" required>
+            <option value="">-- Select Department --</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}">{{ dept.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Add Faculty</button>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Assign Task Form -->
+    <div class="card" style="max-width: 600px; margin: 0 auto 30px auto;">
+        <h4>Assign New Task</h4>
+        <form method="POST" action="{{ url_for('admin_dashboard') }}">
+            <input type="hidden" name="form_type" value="assign_task">
+            <label>Task Description</label>
+            <textarea name="task_desc" rows="3" placeholder="Describe the task details" required></textarea>
+            
+            <label>Priority</label>
+            <select name="task_priority" required>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+            </select>
+            
+            <label>Assign To Faculty</label>
+            <select name="faculty_id" required>
+                <option value="">-- Select Faculty --</option>
+                {% for faculty in faculty_list %}
+                <option value="{{ faculty.id }}">{{ faculty.name }} ({{ faculty.dept_name }})</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Assign Task</button>
+        </form>
+    </div>
+
+    <!-- Display Faculty and Task Data -->
+    <h4 style="margin-top: 40px; text-align: left;">Current Organization Hierarchy & Workload</h4>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Faculty Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Tasks Assigned</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for faculty in faculty_list %}
+          <tr>
+            <td>{{ faculty.name }}</td>
+            <td>{{ faculty.email }}</td>
+            <td>{{ faculty.dept_name }}</td>
+            <td>{{ faculty.task_count }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">No faculty members added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    
+    <h4 style="margin-top: 40px; text-align: left;">All Assigned Tasks</h4>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Description</th>
+                    <th>Assigned To</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.id }}</td>
+                    <td style="text-align: left;">{{ task.description }}</td>
+                    <td>{{ task.faculty_name }}</td>
+                    <td>{{ task.dept_name }}</td>
+                    <td>{{ task.priority }}</td>
+                    <td><span class="status-{{ task.status.replace(' ', '') | lower }}">{{ task.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No tasks assigned yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+  </section>
+</body>
+</html>

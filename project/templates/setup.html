@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Initial Setup | Organization Data</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-gradient">
+  <nav class="navbar">
+    <h2>Initial Organization Setup</h2>
+    <div class="nav-links">
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <section class="main-section">
+    <h3>Welcome, New Admin!</h3>
+    <p>Please enter the core details of your organization to begin.</p>
+    
+    {% if message %}
+    <div style="background-color: #ffccaa; color: #cc3300; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: left;">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <form class="contact-form" method="POST" action="{{ url_for('setup') }}">
+      <label>Organization Name</label>
+      <input type="text" name="org_name" placeholder="E.g., Tech University" required>
+
+      <label>Total Number of Departments (Initial Target)</label>
+      <input type="number" name="num_dept" placeholder="E.g., 5" required min="1">
+
+      <label>Total Number of Faculties/Employees (Initial Target)</label>
+      <input type="number" name="num_faculty" placeholder="E.g., 50" required min="1">
+
+      <button type="submit">Complete Setup & Go to Dashboard</button>
+    </form>
+  </section>
+</body>
+</html>

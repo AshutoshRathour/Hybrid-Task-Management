@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-gradient">
+  <nav class="navbar">
+    <h2>Faculty Dashboard</h2>
+    <div class="nav-links">
+      <a href="{{ url_for('user_dashboard') }}" class="active">Home</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <section class="main-section">
+    <h3>Welcome, {{ faculty_name }}!</h3>
+    <p>Manage the status of your assigned tasks.</p>
+    
+    {% if message %}
+    <div style="background-color: #aaffaa; color: #006600; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: left;">
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Description</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+          <tr>
+            <td>{{ task.id }}</td>
+            <td style="text-align: left;">{{ task.description }}</td>
+            <td>{{ task.priority }}</td>
+            <td><span class="status-{{ task.status.replace(' ', '') | lower }}">{{ task.status }}</span></td>
+            <td>
+              <!-- Form to update status (No JS required) -->
+              <form method="POST" action="{{ url_for('user_dashboard') }}" style="display: flex; gap: 5px;">
+                <input type="hidden" name="task_id" value="{{ task.id }}">
+                <select name="status" required>
+                  <option value="">-- Select --</option>
+                  <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+                  <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                  <option value="Done" {% if task.status == 'Done' %}selected{% endif %}>Done</option>
+                </select>
+                <button type="submit" style="padding: 5px 10px; font-size: 14px;">Update</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Congratulations! You have no tasks assigned.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</body>
+</html>
